@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Growfinix | Countdown Timer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Flip animation for numbers */
+    .flip {
+      display: inline-block;
+      transform-origin: bottom;
+      transition: transform 0.3s ease;
+    }
+    .flip.animate {
+      transform: rotateX(360deg);
+    }
+
+    /* Hover scale for cards */
+    .timer-card:hover {
+      transform: scale(1.05);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-6">
+
+  <h1 class="text-4xl font-bold mb-8 text-center">Countdown to Growfinix Event</h1>
+
+  <!-- Countdown Container -->
+  <div class="countdown-container flex flex-wrap justify-center gap-6 mb-6">
+    <div class="timer-card p-6 bg-indigo-500 text-white rounded-xl shadow-lg text-center">
+      <h2 id="days" class="text-5xl font-bold flip">00</h2>
+      <p>Days</p>
+    </div>
+    <div class="timer-card p-6 bg-green-500 text-white rounded-xl shadow-lg text-center">
+      <h2 id="hours" class="text-5xl font-bold flip">00</h2>
+      <p>Hours</p>
+    </div>
+    <div class="timer-card p-6 bg-yellow-500 text-white rounded-xl shadow-lg text-center">
+      <h2 id="minutes" class="text-5xl font-bold flip">00</h2>
+      <p>Minutes</p>
+    </div>
+    <div class="timer-card p-6 bg-pink-500 text-white rounded-xl shadow-lg text-center">
+      <h2 id="seconds" class="text-5xl font-bold flip">00</h2>
+      <p>Seconds</p>
+    </div>
+  </div>
+
+  <!-- Pause/Resume Buttons -->
+  <div class="flex gap-4 mb-10">
+    <button id="pauseBtn" class="bg-red-500 text-white px-6 py-2 rounded hover:bg-red-600 transition">Pause</button>
+    <button id="resumeBtn" class="bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 transition">Resume</button>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const eventDate = new Date(2025, 11, 15, 10, 0, 0); // Dec 15, 2025, 10:00:00
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+
+    let timerInterval;
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = eventDate - now;
+
+      if (diff <= 0) {
+        document.querySelector('.countdown-container').innerHTML =
+          '<h1 class="text-5xl font-bold text-green-600 text-center">🎉 Event Live! 🎉</h1>';
+        clearInterval(timerInterval);
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      // Animate numbers
+      [daysEl, hoursEl, minutesEl, secondsEl].forEach(el => {
+        el.classList.remove('animate');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('animate');
+      });
+
+      daysEl.textContent = days.toString().padStart(2, '0');
+      hoursEl.textContent = hours.toString().padStart(2, '0');
+      minutesEl.textContent = minutes.toString().padStart(2, '0');
+      secondsEl.textContent = seconds.toString().padStart(2, '0');
+    }
+
+    // Start timer
+    function startTimer() {
+      updateCountdown();
+      timerInterval = setInterval(updateCountdown, 1000);
+    }
+
+    // Pause timer
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+    });
+
+    // Resume timer
+    document.getElementById('resumeBtn').addEventListener('click', () => {
+      clearInterval(timerInterval); // clear any existing interval
+      timerInterval = setInterval(updateCountdown, 1000);
+    });
+
+    startTimer();
+  </script>
+
+</body>
+</html>
